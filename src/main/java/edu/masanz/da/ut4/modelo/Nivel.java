@@ -3,65 +3,237 @@ package edu.masanz.da.ut4.modelo;
 import edu.masanz.da.ut4.conf.Const;
 import edu.masanz.da.ut4.utilidades.Util;
 import edu.masanz.da.ut4.vista.consola.GUI;
+import java.nio.channels.Pipe;
 
 public class Nivel {
 
+    private String titulo;
+    private int numNivel;
+    private String nivelInicial;
+    private String nivelActual;
+    private Personaje personaje;
+
     public Nivel(String titulo, String nivel, int numNivel) {
+        this.titulo = titulo;
+        this.numNivel = numNivel;
+        this.nivelInicial = nivel;
+        this.nivelActual = nivel;
+        if (!nivel.contains(Const.JUGADOR)) {
+            throw new RuntimeException();
+        }
     }
 
     public Personaje buscarPersonaje() {
-        Personaje p = new Personaje(0,0);
-        return p;
+        for (int fila = 0; fila < getFilas(); fila++) {
+            for (int columna = 0; columna < getColumnas(); columna++) {
+                if (obtenerCasilla(fila, columna).equals(Const.JUGADOR)) {
+                    return this.personaje = new Personaje(fila, columna);
+                }
+            }
+        }
+        return this.personaje;
+    }
+
+    /**
+     * Metodo para conocer la posición del personaje sin conocer el número de filas ni de columnas.
+     *
+     * @return Devuelve un personaje situado en la primera casilla J del tablero actual, o null si no encuentra ninguna.
+     */
+    public Personaje buscarPersonajePlus() {
+        int fila = 0;
+        int columna = 0;
+        for (int posicion = 0; posicion < nivelActual.length(); posicion++) {
+
+            String casilla = nivelActual.charAt(posicion) + "";
+            if (casilla.equals("\n")) {
+                fila++;
+                columna = 0;
+                continue;
+            }
+            if (casilla.equals(Const.JUGADOR)) {
+                return this.personaje = new Personaje(fila, columna);
+            }
+            columna++;
+        }
+        return this.personaje;
     }
 
     public String obtenerCasilla(int fila, int columna) {
-        return "";
+        int row = 0;
+        int column = 0;
+        for (int posicion = 0; posicion < nivelActual.length(); posicion++) {
+            String casilla = nivelActual.charAt(posicion) + "";
+            if (casilla.equals("\n")) {
+                row++;
+                column = 0;
+                continue;
+            }
+            if (fila == row && columna == column) {
+                return casilla;
+            }
+            column++;
+        }
+        return null;
     }
 
     public void modificarCasilla(int fila, int columna, String casilla) {
+        int row = 0;
+        int column = 0;
+        for (int posicion = 0; posicion < nivelActual.length(); posicion++) {
+            String character = nivelActual.charAt(posicion) + "";
+            if (character.equals("\n")) {
+                row++;
+                column = 0;
+                continue;
+            }
+            if (fila == row && columna == column) {
+                nivelActual = nivelActual.substring(0, posicion) + casilla + nivelActual.substring(posicion + 1);
+            }
+            column++;
+        }
     }
 
     public boolean contiene(int fila, int columna) {
-        return false;
+        return (fila >= 0 && fila < getFilas()) && (columna >= 0 && columna < getColumnas());
     }
 
     public int getFilas() {
-        return 0;
+        int fila = 1;
+        for (int posicion = 0; posicion < nivelActual.length(); posicion++) {
+            String casilla = nivelActual.charAt(posicion) + "";
+            if (casilla.equals("\n")) {
+                fila++;
+            }
+        }
+        return fila;
     }
 
     public int getColumnas() {
-        return 0;
+        int columna = 0;
+        for (int posicion = 0; posicion < nivelActual.length(); posicion++) {
+            String casilla = nivelActual.charAt(posicion) + "";
+            if (casilla.equals("\n")) {
+                break;
+            }
+            columna++;
+        }
+        return columna;
     }
 
     public boolean estaTerminada() {
-        return false;
+        return !nivelActual.contains(Const.PIEDRA);
     }
 
     public boolean mover(String accion) {
-        return false;
+        int filaP = personaje.getFila();
+        int columnaP = personaje.getColumna();
+        int filaSig = filaP;
+        int columnaSig = columnaP;
+        int filaPost = filaP;
+        int columnaPost = columnaP;
+        switch (accion) {
+            case "W" -> {
+                filaSig--;
+                filaPost = filaSig -1;
+            }
+            case "A" -> {
+                columnaSig--;
+                columnaPost = columnaSig -1;
+            }
+            case "S" -> {
+                filaSig++;
+                filaPost = filaSig +1;
+            }
+            case "D" -> {
+                columnaSig++;
+                columnaPost = columnaSig +1;
+            }
+        }
+
+        String casillaSig = obtenerCasilla(filaSig,columnaSig);
+        String casillaPost = obtenerCasilla(filaPost,columnaPost);
+
+        // Rechaza el movimiento si no cumple los requisitos generales.
+        if (estaTerminada() || accion == null || accion.length() != 1 || !contiene(filaSig,columnaSig)) {
+            return false;
+        }
+
+        // Rechaza el movimiento si la casilla destino no es válida.
+        if (casillaSig.equals(Const.COLOCADA) || casillaSig.equals(Const.DESTINO) || casillaSig == null) {
+            return false;
+        }
+        // Si la casilla destino está libre.
+        else if (casillaSig.equals(Const.LIBRE)) {
+            modificarCasilla(filaSig, columnaSig, Const.JUGADOR);
+            modificarCasilla(filaP, columnaP, Const.LIBRE);
+            personaje.setFila(filaSig);
+            personaje.setColumna(columnaSig);
+        }
+        // Si la casilla destino no es una piedra.
+        else if (casillaSig.equals(Const.PIEDRA)) {
+            // Rechaza el movimiento si la siguiente casilla al destino no es válida.
+            if (casillaPost == null || casillaPost.equals(Const.PIEDRA) || casillaPost.equals(Const.COLOCADA)) {
+                return false;
+            }
+            if (casillaPost.equals(Const.LIBRE)) {
+                modificarCasilla(filaPost, columnaPost, Const.PIEDRA);
+
+            } else if (casillaPost.equals(Const.DESTINO)) {
+                modificarCasilla(filaPost, columnaPost, Const.COLOCADA);
+            }
+            modificarCasilla(filaSig, columnaSig, Const.JUGADOR);
+            modificarCasilla(filaP, columnaP, Const.LIBRE);
+            personaje.setFila(filaSig);
+            personaje.setColumna(columnaSig);
+        }
+
+        return true;
     }
 
     public void mostrarMapa() {
+        GUI.nuevaLinea();
+        for (int fila = 0; fila < getFilas(); fila++) {
+            for (int columna = 0; columna < getColumnas(); columna++) {
+                GUI.mostrarCasilla(obtenerCasilla(fila, columna));
+            }
+            GUI.nuevaLinea();
+        }
     }
 
     public void gestionarAccion(String accion) {
+        switch (accion) {
+            case "W", "A", "S", "D" -> {
+                if (mover(accion)) {
+                    GUI.mostrarMensaje("Te has desplazado a la fila " + personaje.getFila() + ", columna " + personaje.getColumna() + ".");
+                }
+            }
+            case "0" -> {
+
+            }
+            default -> {
+                GUI.mostrarMensaje("Acción desconocida.");
+            }
+        }
     }
 
     public String getTitulo() {
-        return "";
+        return titulo;
     }
 
     public void reiniciar() {
+        nivelActual = nivelInicial;
+        buscarPersonaje();
     }
 
     public void siguienteNivel() {
+        Util.generarNivel(numNivel + 1);
     }
 
     public int getNumNivel() {
-        return 0;
+        return numNivel;
     }
 
     public String getNivelInicial() {
-        return "";
+        return nivelInicial;
     }
 }
