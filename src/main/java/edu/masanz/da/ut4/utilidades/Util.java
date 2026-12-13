@@ -6,8 +6,11 @@ import edu.masanz.da.ut4.modelo.Nivel;
 public class Util {
 
     public static Nivel generarNivel(int n) {
+        Nivel nivel = new Nivel("","",0);
+        return nivel;
     }
 
     public static int getTotalNiveles() {
+        return 0;
     }
 }
