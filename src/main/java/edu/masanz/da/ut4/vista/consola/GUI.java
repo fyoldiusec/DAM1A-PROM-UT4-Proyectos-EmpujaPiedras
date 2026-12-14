@@ -28,24 +28,24 @@ public class GUI {
     }
 
     public static void mostrarCasilla(String simbolo) {
-        switch (simbolo){
+        switch (simbolo) {
             case Const.JUGADOR -> {
-                System.out.print("["+AZUL+simbolo+RESET+"]");
+                System.out.print("[" + AZUL + simbolo + RESET + "]");
             }
             case Const.PIEDRA -> {
-                System.out.print("["+MAGENTA+simbolo+RESET+"]");
+                System.out.print("[" + MAGENTA + simbolo + RESET + "]");
             }
             case Const.DESTINO -> {
-                System.out.print("["+ROJO+simbolo+RESET+"]");
+                System.out.print("[" + ROJO + simbolo + RESET + "]");
             }
             case Const.COLOCADA -> {
-                System.out.print("["+VERDE+simbolo+RESET+"]");
+                System.out.print("[" + VERDE + simbolo + RESET + "]");
             }
             case Const.SUPERPUESTO -> {
-                System.out.print("["+AMARILLO+simbolo+RESET+"]");
+                System.out.print("[" + AMARILLO + simbolo + RESET + "]");
             }
             default -> {
-                System.out.print("["+simbolo+"]");
+                System.out.print("[" + simbolo + "]");
             }
         }
     }

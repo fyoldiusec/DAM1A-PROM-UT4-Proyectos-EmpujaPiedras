@@ -3,6 +3,7 @@ package edu.masanz.da.ut4.modelo;
 import edu.masanz.da.ut4.conf.Const;
 import edu.masanz.da.ut4.utilidades.Util;
 import edu.masanz.da.ut4.vista.consola.GUI;
+
 import java.nio.channels.Pipe;
 
 public class Nivel {
@@ -18,7 +19,8 @@ public class Nivel {
         this.numNivel = numNivel;
         this.nivelInicial = nivel;
         this.nivelActual = nivel;
-        if (!nivel.contains(Const.JUGADOR)) {
+        this.personaje = buscarPersonaje();
+        if (this.personaje == null) {
             throw new RuntimeException();
         }
     }
@@ -31,7 +33,7 @@ public class Nivel {
                 }
             }
         }
-        return this.personaje;
+        return null;
     }
 
     /**
@@ -134,27 +136,27 @@ public class Nivel {
         switch (accion) {
             case "W" -> {
                 filaSig--;
-                filaPost = filaSig -1;
+                filaPost = filaSig - 1;
             }
             case "A" -> {
                 columnaSig--;
-                columnaPost = columnaSig -1;
+                columnaPost = columnaSig - 1;
             }
             case "S" -> {
                 filaSig++;
-                filaPost = filaSig +1;
+                filaPost = filaSig + 1;
             }
             case "D" -> {
                 columnaSig++;
-                columnaPost = columnaSig +1;
+                columnaPost = columnaSig + 1;
             }
         }
 
-        String casillaSig = obtenerCasilla(filaSig,columnaSig);
-        String casillaPost = obtenerCasilla(filaPost,columnaPost);
+        String casillaSig = obtenerCasilla(filaSig, columnaSig);
+        String casillaPost = obtenerCasilla(filaPost, columnaPost);
 
         // Rechaza el movimiento si no cumple los requisitos generales.
-        if (estaTerminada() || accion == null || accion.length() != 1 || !contiene(filaSig,columnaSig)) {
+        if (estaTerminada() || accion == null || accion.length() != 1 || !contiene(filaSig, columnaSig)) {
             return false;
         }
 
