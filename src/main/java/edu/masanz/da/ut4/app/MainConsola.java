@@ -7,5 +7,20 @@ import edu.masanz.da.ut4.vista.consola.GUI;
 public class MainConsola {
 
     public static void main(String[] args) {
+        GUI.mostrarTitulo();
+        Nivel nivel = Util.generarNivel(0);
+        GUI.mostrarMenu();
+        nivel.mostrarMapa();
+        while (true) {
+            String accion = GUI.pedirAccion();
+            if (accion.equals("0")) {
+                break;
+            }
+            nivel.gestionarAccion(accion);
+            nivel.mostrarMapa();
+            if (nivel.estaTerminada()) {
+                break;
+            }
+        }
     }
 }

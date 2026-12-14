@@ -228,7 +228,15 @@ public class Nivel {
     }
 
     public void siguienteNivel() {
-        Util.generarNivel(numNivel + 1);
+        Nivel nivel = Util.generarNivel(numNivel + 1);
+        this.titulo = nivel.getTitulo();
+        this.numNivel = nivel.getNumNivel();
+        this.nivelInicial = nivel.getNivelInicial();
+        this.nivelActual = nivel.getNivelInicial();
+        this.personaje = nivel.buscarPersonaje();
+        if (this.personaje == null) {
+            throw new RuntimeException();
+        }
     }
 
     public int getNumNivel() {
