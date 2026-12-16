@@ -13,6 +13,7 @@ public class Nivel {
     private String nivelInicial;
     private String nivelActual;
     private Personaje personaje;
+    private int numMovimientos;
 
     public Nivel(String titulo, String nivel, int numNivel) {
         this.titulo = titulo;
@@ -218,7 +219,8 @@ public class Nivel {
         switch (accion) {
             case "W", "A", "S", "D" -> {
                 if (mover(accion)) {
-                    GUI.mostrarMensaje("Te has desplazado a la fila " + personaje.getFila() + ", columna " + personaje.getColumna() + ".");
+                    numMovimientos++;
+                    GUI.mostrarMensaje("("+numMovimientos+"). Te has desplazado a la fila " + personaje.getFila() + ", columna " + personaje.getColumna() + ".");
                 }
             }
             case "0" -> {
@@ -246,6 +248,8 @@ public class Nivel {
         this.nivelInicial = nivel.getNivelInicial();
         this.nivelActual = nivel.getNivelInicial();
         this.personaje = nivel.buscarPersonaje();
+        // Al cambiar de nivel se reinicia el contador de movimientos.
+        this.numMovimientos = 0;
         if (this.personaje == null) {
             throw new RuntimeException();
         }
