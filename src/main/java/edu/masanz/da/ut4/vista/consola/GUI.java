@@ -27,6 +27,7 @@ public class GUI {
                 "    0. Salir");
     }
 
+// ToDo 3.1: Asignar un color representativo a cada nueva función.
     public static void mostrarCasilla(String simbolo) {
         switch (simbolo) {
             case Const.JUGADOR -> {

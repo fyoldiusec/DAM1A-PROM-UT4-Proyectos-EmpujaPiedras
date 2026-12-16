@@ -125,7 +125,7 @@ public class Nivel {
     public boolean estaTerminada() {
         return !nivelActual.contains(Const.PIEDRA);
     }
-
+// ToDo 1: Permite al personaje colocarse sobre la casilla destino, sin eliminarla al salir.
     public boolean mover(String accion) {
         int filaP = personaje.getFila();
         int columnaP = personaje.getColumna();
@@ -202,6 +202,7 @@ public class Nivel {
         }
     }
 
+// ToDo 2: Llevar un control de los movimientos dentro de cada nivel.
     public void gestionarAccion(String accion) {
         switch (accion) {
             case "W", "A", "S", "D" -> {
