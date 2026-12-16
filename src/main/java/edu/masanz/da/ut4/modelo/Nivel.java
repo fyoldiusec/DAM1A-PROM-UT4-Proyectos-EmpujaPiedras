@@ -151,7 +151,7 @@ public class Nivel {
                 columnaPost = columnaSig + 1;
             }
         }
-
+        String casillaIn = obtenerCasilla(filaP,columnaP);
         String casillaSig = obtenerCasilla(filaSig, columnaSig);
         String casillaPost = obtenerCasilla(filaPost, columnaPost);
 
@@ -161,7 +161,7 @@ public class Nivel {
         }
 
         // Rechaza el movimiento si la casilla destino no es válida.
-        if (casillaSig.equals(Const.COLOCADA) || casillaSig.equals(Const.DESTINO) || casillaSig == null) {
+        if (casillaSig.equals(Const.COLOCADA)) {
             return false;
         }
         // Si la casilla destino está libre.
@@ -171,7 +171,14 @@ public class Nivel {
             personaje.setFila(filaSig);
             personaje.setColumna(columnaSig);
         }
-        // Si la casilla destino no es una piedra.
+        // Si la casilla destino es el destino.
+        else if (casillaSig.equals(Const.DESTINO)) {
+            modificarCasilla(filaSig, columnaSig, Const.SUPERPUESTO);
+            modificarCasilla(filaP, columnaP, Const.LIBRE);
+            personaje.setFila(filaSig);
+            personaje.setColumna(columnaSig);
+        }
+        // Si la casilla destino es una piedra.
         else if (casillaSig.equals(Const.PIEDRA)) {
             // Rechaza el movimiento si la siguiente casilla al destino no es válida.
             if (casillaPost == null || casillaPost.equals(Const.PIEDRA) || casillaPost.equals(Const.COLOCADA)) {
@@ -187,6 +194,10 @@ public class Nivel {
             modificarCasilla(filaP, columnaP, Const.LIBRE);
             personaje.setFila(filaSig);
             personaje.setColumna(columnaSig);
+        }
+        // Cuando el jugador abandone el destino, este debe volver a ser visible.
+        if (casillaIn.equals(Const.SUPERPUESTO)){
+            modificarCasilla(filaP,columnaP,Const.DESTINO);
         }
 
         return true;

@@ -43,7 +43,7 @@ public class GUI {
                 System.out.print("[" + VERDE + simbolo + RESET + "]");
             }
             case Const.SUPERPUESTO -> {
-                System.out.print("[" + AMARILLO + simbolo + RESET + "]");
+                System.out.print("[" + AMARILLO + Const.JUGADOR + RESET + "]");
             }
             default -> {
                 System.out.print("[" + simbolo + "]");
