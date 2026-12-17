@@ -1,6 +1,7 @@
 package edu.masanz.da.ut4.vista.consola;
 
 import edu.masanz.da.ut4.conf.Const;
+
 import java.util.Scanner;
 
 public class GUI {
@@ -13,6 +14,8 @@ public class GUI {
     public static final String MAGENTA = "\u001B[35m";
     public static final String CIAN = "\u001B[36m";
     public static final String BLANCO = "\u001B[37m";
+    public static final String NARANJA = "\u001B[38;5;208m";
+    public static final String MARRON = "\u001B[38;5;130m";
 
     public static void mostrarTitulo() {
         mostrarMensaje("PROYECTO UT4");
@@ -44,6 +47,15 @@ public class GUI {
             }
             case Const.SUPERPUESTO -> {
                 System.out.print("[" + AMARILLO + Const.JUGADOR + RESET + "]");
+            }
+            case Const.ENEMGIO -> {
+                System.out.print("[" + NARANJA + simbolo + RESET + "]");
+            }
+            case Const.OBSTACULO -> {
+                System.out.print("[" + MARRON + simbolo + RESET + "]");
+            }
+            case Const.HOYO -> {
+                System.out.print("   ");
             }
             default -> {
                 System.out.print("[" + simbolo + "]");

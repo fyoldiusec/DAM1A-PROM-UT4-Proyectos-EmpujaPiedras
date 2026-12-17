@@ -152,6 +152,7 @@ public class Nivel {
                 columnaPost = columnaSig + 1;
             }
         }
+
         String casillaIn = obtenerCasilla(filaP,columnaP);
         String casillaSig = obtenerCasilla(filaSig, columnaSig);
         String casillaPost = obtenerCasilla(filaPost, columnaPost);
@@ -162,45 +163,66 @@ public class Nivel {
         }
 
         // Rechaza el movimiento si la casilla destino no es válida.
-        if (casillaSig.equals(Const.COLOCADA)) {
-            return false;
-        }
-        // Si la casilla destino está libre.
-        else if (casillaSig.equals(Const.LIBRE)) {
-            modificarCasilla(filaSig, columnaSig, Const.JUGADOR);
-            modificarCasilla(filaP, columnaP, Const.LIBRE);
-            personaje.setFila(filaSig);
-            personaje.setColumna(columnaSig);
-        }
-        // Si la casilla destino es el destino.
-        else if (casillaSig.equals(Const.DESTINO)) {
-            modificarCasilla(filaSig, columnaSig, Const.SUPERPUESTO);
-            modificarCasilla(filaP, columnaP, Const.LIBRE);
-            personaje.setFila(filaSig);
-            personaje.setColumna(columnaSig);
-        }
-        // Si la casilla destino es una piedra.
-        else if (casillaSig.equals(Const.PIEDRA)) {
-            // Rechaza el movimiento si la siguiente casilla al destino no es válida.
-            if (casillaPost == null || casillaPost.equals(Const.PIEDRA) || casillaPost.equals(Const.COLOCADA)) {
+        switch (casillaSig) {
+            case Const.COLOCADA, Const.OBSTACULO, Const.HOYO -> {
                 return false;
             }
-            if (casillaPost.equals(Const.LIBRE)) {
-                modificarCasilla(filaPost, columnaPost, Const.PIEDRA);
-
-            } else if (casillaPost.equals(Const.DESTINO)) {
-                modificarCasilla(filaPost, columnaPost, Const.COLOCADA);
+            // Si la casilla destino está libre.
+            case Const.LIBRE -> {
+                modificarCasilla(filaSig, columnaSig, Const.JUGADOR);
+                modificarCasilla(filaP, columnaP, Const.LIBRE);
+                personaje.setFila(filaSig);
+                personaje.setColumna(columnaSig);
             }
-            modificarCasilla(filaSig, columnaSig, Const.JUGADOR);
-            modificarCasilla(filaP, columnaP, Const.LIBRE);
-            personaje.setFila(filaSig);
-            personaje.setColumna(columnaSig);
+            // Si la casilla destino es el destino.
+            case Const.DESTINO -> {
+                modificarCasilla(filaSig, columnaSig, Const.SUPERPUESTO);
+                modificarCasilla(filaP, columnaP, Const.LIBRE);
+                personaje.setFila(filaSig);
+                personaje.setColumna(columnaSig);
+            }
+            // Si la casilla destino es una piedra.
+            case Const.PIEDRA -> {
+                // Rechaza el movimiento si la siguiente casilla al destino no es válida.
+                if (casillaPost == null || casillaPost.equals(Const.PIEDRA) || casillaPost.equals(Const.COLOCADA) || casillaPost.equals(Const.ENEMGIO) || casillaPost.equals(Const.OBSTACULO)) {
+                    return false;
+                }
+                if (casillaPost.equals(Const.LIBRE)) {
+                    modificarCasilla(filaPost, columnaPost, Const.PIEDRA);
+
+                } else if (casillaPost.equals(Const.DESTINO)) {
+                    modificarCasilla(filaPost, columnaPost, Const.COLOCADA);
+                }
+                // Comprueba si la piedra cae en algún hoyo.
+                else if (Const.HOYO.equals(casillaPost)){
+                    GUI.nuevaLinea();
+                    GUI.mostrarMensaje(GUI.ROJO+"La piedra ha caído en un hoyo."+GUI.RESET);
+                    reiniciar();
+                    return false;
+                }
+                modificarCasilla(filaSig, columnaSig, Const.JUGADOR);
+                modificarCasilla(filaP, columnaP, Const.LIBRE);
+                personaje.setFila(filaSig);
+                personaje.setColumna(columnaSig);
+            }
         }
         // Cuando el jugador abandone el destino, este debe volver a ser visible.
         if (casillaIn.equals(Const.SUPERPUESTO)){
             modificarCasilla(filaP,columnaP,Const.DESTINO);
         }
-
+        // Comprueba si existe algún enemigo en sus casillas adyacentes.
+        int fila = personaje.getFila();
+        int columna = personaje.getColumna();
+        String top = obtenerCasilla(fila-1,columna);
+        String bottom = obtenerCasilla(fila+1,columna);
+        String left = obtenerCasilla(fila,columna-1);
+        String right = obtenerCasilla(fila,columna+1);
+        if (Const.ENEMGIO.equals(top) || Const.ENEMGIO.equals(bottom) || Const.ENEMGIO.equals(left) || Const.ENEMGIO.equals(right)){
+            GUI.nuevaLinea();
+            GUI.mostrarMensaje(GUI.ROJO+"El jugador ha sido eliminado por el Enemigo."+GUI.RESET);
+            reiniciar();
+            return false;
+        }
         return true;
     }
 
@@ -239,6 +261,7 @@ public class Nivel {
     public void reiniciar() {
         nivelActual = nivelInicial;
         buscarPersonaje();
+        numMovimientos = 0;
     }
 
     public void siguienteNivel() {

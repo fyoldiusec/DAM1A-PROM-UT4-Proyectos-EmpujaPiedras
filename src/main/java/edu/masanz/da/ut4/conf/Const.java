@@ -11,6 +11,9 @@ public class Const {
     public static final String LIBRE = ".";
     public static final String COLOCADA = "*";
     public static final String SUPERPUESTO = "+";
+    public static final String ENEMGIO = "E";
+    public static final String OBSTACULO = "#";
+    public static final String HOYO = "O";
 
 // ToDo 4: Añadir nuevos niveles empleando las nuevas funciones.
     public static final String NIVELES =
@@ -36,5 +39,14 @@ public class Const {
             + "...P..D.\n"
             + ".....PD.\n"
             + "........\n"
-            + "........\n";
+            + "........\n"
+            + "---\n"
+            + "Booby Traps\n"
+            + "...E....\n"
+            + "..O.....\n"
+            + ".JP...D.\n"
+            + "..#P..DO\n"
+            + "...P.O..\n"
+            + ".....D..\n"
+            + ".E..O...\n";
 }
